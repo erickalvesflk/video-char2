@@ -2,12 +2,30 @@
 #include <stdlib.h>
 #include <string.h>
 
+struct command
+{
+    const char *name;
+    const char *desc;
+};
+
 /*DONT CHANGE THE SEQUENCE OF THE ELEMENTS*/
-const char *commands[] = {
-    "--version",
-    "--help",
-    "img",
-    "video"
+const struct command commands[] = {
+    {
+        "--version",
+        "Check the videochar version"
+    },
+    {
+        "--help",
+        "See the valid commands and their function"
+    },
+    {
+        "img",
+        "Image generation mode"
+    },
+    {
+        "video",
+        "Video generation mode"
+    },
 };
 
 /*DONT CHANGE THE SEQUENCE OF THE ELEMENTS*/
@@ -26,7 +44,7 @@ int verifyCommand(size_t argc, char *argv[])
     
     for(int i=0; i<=commands_size; i++)
     {
-        if(!strcmp(argv[1], commands[i]))
+        if(!strcmp(argv[1], commands[i].name))
         {
             if(i <= 1){return 0;} // --version or --help
             
@@ -46,7 +64,7 @@ int getIdentifierEnum(char ident[])
     size_t commands_size = sizeof(commands)/sizeof(commands[0]);
     for(int i=0; i<=commands_size; i++)
     {
-        if(!strcmp(commands[i], ident)){return i;}
+        if(!strcmp(commands[i].name, ident)){return i;}
     }
 }
 
