@@ -82,6 +82,17 @@ int main(size_t argc, char *argv[])
     case 0: // version
         puts("videochar 0.0.1 (development)");
         break;
+
+    case 1: // help
+        size_t commands_size = sizeof(commands)/sizeof(commands[0]);
+
+        puts("VIDEOCHAR HELP GUIDE: ");
+        for(int i=0; i<commands_size; i++)
+        {
+            printf("%-10s : %s\n",commands[i].name, commands[i].desc);
+        }
+
+        break;
     
     default:
         puts("invalid command! Try use --help to see valids commands");
