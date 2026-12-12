@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.31)
 
-project(VideoChar VERSION 1.0 LANGUAGES C)
+project(videochar-2 VERSION 0.1 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -13,11 +13,11 @@ pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET # cria target do FFMPEG
     libavutil
 )
 
-add_executable(VideoChar # target princial
-    src/main.cpp
+add_executable(videochar # target princial
+    src/main.c
 )
 
-target_link_libraries(VideoChar PRIVATE
+target_link_libraries(videochar PRIVATE
     PkgConfig::FFMPEG
 )
 
