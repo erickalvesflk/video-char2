@@ -27,6 +27,7 @@ const struct command commands[] = {
         "Video generation mode"
     },
 };
+const size_t commandsSize = sizeof(commands)/sizeof(commands[0]);
 
 /*DONT CHANGE THE SEQUENCE OF THE ELEMENTS*/
 const char *attributes[] = {
@@ -36,33 +37,30 @@ const char *attributes[] = {
 
 int verifyCommand(size_t argc, char *argv[])
 {
-    if(argc<=1){return 1;}
+    if(argc<=1) return 1;
     
     // Commands identifier validation 
-    size_t commands_size = sizeof(commands)/sizeof(commands[0]);
     short int accVerify = 1;
     
-    for(int i=0; i<=commands_size; i++)
+    for(int i=0; i<=commandsSize; i++)
     {
         if(!strcmp(argv[1], commands[i].name))
         {
-            if(i <= 1){return 0;} // --version or --help
+            if(i <= 1) return 0; // --version or --help
             
             accVerify = 0;
             break;
         }
     }
     
-    if(accVerify){return 1;}
-    if(argc<=2){return 1;}
+    if(accVerify || argc <= 2) return 1;
     
     return 0;
 }
 
 int getIdentifierEnum(char ident[])
 {
-    size_t commands_size = sizeof(commands)/sizeof(commands[0]);
-    for(int i=0; i<=commands_size; i++)
+    for(int i=0; i<=commandsSize; i++)
     {
         if(!strcmp(commands[i].name, ident)){return i;}
     }
@@ -73,7 +71,7 @@ int main(size_t argc, char *argv[])
     int verfication = verifyCommand(argc, argv);
     if(verfication == 1)
     {
-        puts("Command invalid! Try use --help to see valids commands"); 
+        perror("Command invalid! Try use --help to see valids commands"); 
         exit(1);
     }
 
@@ -84,18 +82,22 @@ int main(size_t argc, char *argv[])
         break;
 
     case 1: // help
-        size_t commands_size = sizeof(commands)/sizeof(commands[0]);
-
-        puts("VIDEOCHAR HELP GUIDE: ");
-        for(int i=0; i<commands_size; i++)
+        puts("VIDEOCHAR HELP GUIDE ");
+        for(int i=0; i<commandsSize; i++)
         {
             printf("%-10s : %s\n",commands[i].name, commands[i].desc);
         }
 
         break;
     
+    case 2: // img
+        break;
+
+    case 3: // video
+        break;
+
     default:
-        puts("invalid command! Try use --help to see valids commands");
+        perror("invalid command! Try use --help to see valids commands");
         break;
     }
     
