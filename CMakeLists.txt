@@ -13,11 +13,20 @@ pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET # cria target do FFMPEG
     libavutil
 )
 
+add_library(handlers STATIC
+    src/imgHandler.c
+    src/videoHandler.c
+)
+
 add_executable(videochar # target princial
     src/main.c
 )
 
-target_link_libraries(videochar PRIVATE
-    PkgConfig::FFMPEG
-)
+target_link_libraries(videochar PRIVATE PkgConfig::FFMPEG)
+target_link_libraries(videochar PRIVATE handlers)
 
+
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/build")
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/assets")
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/assets/img")
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/assets/video")
