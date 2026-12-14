@@ -4,6 +4,7 @@
 
 void imgScooper(char *imgPath)
 {
+    // Try reading the file
     AVFormatContext *format_ctx = NULL;
     int ret = avformat_open_input(
         &format_ctx,
@@ -19,12 +20,21 @@ void imgScooper(char *imgPath)
 
 
 
+    // Initing decoder
     AVCodecParameters *codecpar = format_ctx->streams[0]->codecpar;
+
+    if (codecpar->codec_type == AVMEDIA_TYPE_VIDEO)
+    {
+        printf("File format is not an image. It is a video!\n");
+        exit(1);
+    }
+
     const AVCodec *codec = avcodec_find_decoder(codecpar->codec_id);
 
     AVCodecContext *codecctx = avcodec_alloc_context3(codec);
     avcodec_open2(codecctx, codec, NULL);
 
+    // Reading frames (for img, only one)
     AVPacket *packet = av_packet_alloc();
     AVFrame *frame = av_frame_alloc();
     
