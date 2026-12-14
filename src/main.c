@@ -2,6 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "handlers/imgHandler.h"
+
 struct command
 {
     const char *name;
@@ -69,6 +71,7 @@ int getIdentifierEnum(char ident[])
 int main(size_t argc, char *argv[])
 {
     int verfication = verifyCommand(argc, argv);
+
     if(verfication == 1)
     {
         perror("Command invalid! Try use --help to see valids commands"); 
@@ -91,6 +94,7 @@ int main(size_t argc, char *argv[])
         break;
     
     case 2: // img
+        imgScooper(argv[2]);
         break;
 
     case 3: // video

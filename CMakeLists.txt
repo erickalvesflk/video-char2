@@ -18,8 +18,13 @@ add_library(handlers STATIC
     src/videoHandler.c
 )
 
+
 add_executable(videochar # target princial
-    src/main.c
+src/main.c
+)
+
+target_include_directories(videochar PUBLIC 
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 target_link_libraries(videochar PRIVATE PkgConfig::FFMPEG)
