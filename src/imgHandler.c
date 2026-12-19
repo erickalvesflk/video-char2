@@ -4,7 +4,91 @@
 #include <libswscale/swscale.h>
 #include <string.h>
 
-#define PROP 128
+#define targetWidth 64
+
+AVFrame *frameReduce(AVFrame *originalFrame, size_t newSize)
+{
+    enum AVPixelFormat pixelFormat = originalFrame->format;
+    // Translate deprecated formats
+    switch (pixelFormat)
+    {
+    case AV_PIX_FMT_YUVJ444P:
+        pixelFormat = AV_PIX_FMT_YUV444P;
+        break;
+
+    case AV_PIX_FMT_YUVJ422P:
+        pixelFormat = AV_PIX_FMT_YUV422P;
+        break;
+
+    case AV_PIX_FMT_YUVJ420P:
+        pixelFormat = AV_PIX_FMT_YUV420P;
+        break;
+
+    case AV_PIX_FMT_YUVJ440P:
+        pixelFormat = AV_PIX_FMT_YUV440P;
+        break;
+
+    case AV_PIX_FMT_YUVJ411P:
+        pixelFormat = AV_PIX_FMT_YUV411P;
+        break;
+
+    default:
+        break;
+    }
+
+    int relativeHeight = av_rescale(newSize, originalFrame->height, originalFrame->width);
+
+    struct SwsContext *swsContext = sws_getContext(
+        originalFrame->width, originalFrame->height, pixelFormat,
+        newSize, relativeHeight, AV_PIX_FMT_RGB24,
+        SWS_BILINEAR,  
+        NULL, NULL, NULL
+    );
+
+    if (!swsContext) {
+        fprintf(stderr, "Error creating SwsContext\n");
+        exit(1);
+    }
+
+    AVFrame *reducedFrame = av_frame_alloc();
+    int rSws = sws_scale_frame(swsContext, reducedFrame, originalFrame);
+    
+    if (rSws < 0)
+    {
+        return NULL;
+    }
+
+    return reducedFrame;
+}
+
+void *printFrame(AVFrame *frame, char *chars)
+{
+    const int charSize = strlen(chars);
+
+    for (size_t y = 0; y < frame->height; y++)
+    {
+        printf("\n");
+        for (size_t x = 0; x < frame->width; x++)
+        {
+            uint8_t *pixel = frame->data[0]
+               + y * frame->linesize[0]
+               + x * 3;
+
+            uint8_t r = pixel[0];
+            uint8_t g = pixel[1];
+            uint8_t b = pixel[2];
+
+            double lum = (.2126 * r + .7152 * g + .0722 * b)/255;
+
+            int relIndex = (int) charSize * lum;
+            if(relIndex < charSize - 1 && charSize * lum - relIndex > .75) relIndex++;
+
+            printf("%c ", chars[relIndex]);
+
+        }
+    }
+    printf("\n");
+}
 
 void imgScooper(char *imgPath)
 {
@@ -56,88 +140,14 @@ void imgScooper(char *imgPath)
         exit(1);
     }
 
-    enum AVPixelFormat pixelFormat = frame->format;
-    // Translate deprecated formats
-    switch (pixelFormat)
+    AVFrame *reducedFrame = imgReduce(frame, targetWidth);
+    if(reducedFrame == NULL)
     {
-    case AV_PIX_FMT_YUVJ444P:
-        pixelFormat = AV_PIX_FMT_YUV444P;
-        break;
-    case AV_PIX_FMT_YUVJ422P:
-        pixelFormat = AV_PIX_FMT_YUV422P;
-        break;
-    case AV_PIX_FMT_YUVJ420P:
-        pixelFormat = AV_PIX_FMT_YUV420P;
-        break;
-    case AV_PIX_FMT_YUVJ440P:
-        pixelFormat = AV_PIX_FMT_YUV440P;
-        break;
-    case AV_PIX_FMT_YUVJ411P:
-        pixelFormat = AV_PIX_FMT_YUV411P;
-        break;
-    default:
-        break;
-    }
-
-    int relativeHeight = av_rescale(PROP, frame->height, frame->width);
-    struct SwsContext *swsContext = sws_getContext(
-        frame->width, frame->height, pixelFormat,
-        PROP, relativeHeight, AV_PIX_FMT_RGB24,
-        SWS_BILINEAR,  
-        NULL, NULL, NULL
-    );
-
-    if (!swsContext) {
-        fprintf(stderr, "Error creating SwsContext\n");
+        perror("Failed to scale image!");        
         exit(1);
     }
-
-    AVFrame *reducedFrame = av_frame_alloc();
-    int rSws = sws_scale_frame(swsContext, reducedFrame, frame);
     
-    if (rSws < 0)
-    {
-        perror("Failed to scale image!");
-        exit(1);
-    }
-
-    for (size_t y = 0; y < reducedFrame->height; y++)
-    {
-        printf("\n");
-        for (size_t x = 0; x < reducedFrame->width; x++)
-        {
-            uint8_t *pixel = reducedFrame->data[0]
-               + y * reducedFrame->linesize[0]
-               + x * 3;
-
-            uint8_t r = pixel[0];
-            uint8_t g = pixel[1];
-            uint8_t b = pixel[2];
-
-            double lum = (.2126 * r + .7152 * g + .0722 * b)/255;
-            
-            if(lum > .75)
-            {
-                printf("@ ");
-            }
-            else if(lum > .50)
-            {
-                printf("$ ");
-            }
-            else if(lum > .25)
-            {
-                printf("+ ");
-            }
-            else
-            {
-                printf(". ");
-            }
-
-        }
-    }
-    printf("\n");
-    
-
+    printFrame(reducedFrame, "..++$$@");
     av_frame_free(&reducedFrame);
     av_frame_free(&frame);
     av_packet_free(&packet);
