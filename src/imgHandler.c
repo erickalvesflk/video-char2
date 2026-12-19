@@ -140,7 +140,7 @@ void imgScooper(char *imgPath)
         exit(1);
     }
 
-    AVFrame *reducedFrame = imgReduce(frame, targetWidth);
+    AVFrame *reducedFrame = frameReduce(frame, targetWidth);
     if(reducedFrame == NULL)
     {
         perror("Failed to scale image!");        
