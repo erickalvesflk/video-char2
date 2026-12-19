@@ -11,6 +11,7 @@ pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET # cria target do FFMPEG
     libavformat
     libavcodec
     libavutil
+    libswscale
 )
 
 add_library(handlers STATIC

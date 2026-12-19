@@ -1,7 +1,10 @@
 #include <libavformat/avformat.h>
 #include <libavcodec/avcodec.h>
 #include <libavutil/frame.h>
+#include <libswscale/swscale.h>
 #include <string.h>
+
+#define PROP 128
 
 void imgScooper(char *imgPath)
 {
@@ -22,7 +25,7 @@ void imgScooper(char *imgPath)
     const char *fileFormat = format_ctx->iformat->name;
     if (format_ctx->nb_streams > 1 || !(strcmp(fileFormat, "image2") == 0 || strcmp(fileFormat, "jpeg_pipe") == 0 || strcmp(fileFormat, "png_pipe") == 0))
     {
-        printf("File format is not an image. It is a video!\n");
+        printf("File format is not an image. It is a video/gif!\n");
         exit(1);
     }
 
@@ -46,15 +49,61 @@ void imgScooper(char *imgPath)
         perror("Failed to send img data to the decoder!");
         exit(1);
     }
-    int sucessRecive =avcodec_receive_frame(codecctx, frame);
+    int sucessRecive = avcodec_receive_frame(codecctx, frame);
     if(sucessRecive < 0)
     {
         perror("Failed to recive img data from the decoder!");
         exit(1);
     }
 
-    printf("Test: %dx%d\n",frame->width, frame->height);
+    enum AVPixelFormat pixelFormat = frame->format;
+    // Translate deprecated formats
+    switch (pixelFormat)
+    {
+    case AV_PIX_FMT_YUVJ444P:
+        pixelFormat = AV_PIX_FMT_YUV444P;
+        break;
+    case AV_PIX_FMT_YUVJ422P:
+        pixelFormat = AV_PIX_FMT_YUV422P;
+        break;
+    case AV_PIX_FMT_YUVJ420P:
+        pixelFormat = AV_PIX_FMT_YUV420P;
+        break;
+    case AV_PIX_FMT_YUVJ440P:
+        pixelFormat = AV_PIX_FMT_YUV440P;
+        break;
+    case AV_PIX_FMT_YUVJ411P:
+        pixelFormat = AV_PIX_FMT_YUV411P;
+        break;
+    default:
+        break;
+    }
 
+    int relativeHeight = av_rescale(PROP, frame->height, frame->width);
+    struct SwsContext *swsContext = sws_getContext(
+        frame->width, frame->height, pixelFormat,
+        PROP, relativeHeight, pixelFormat,
+        SWS_BILINEAR,  
+        NULL, NULL, NULL
+    );
+
+    if (!swsContext) {
+        fprintf(stderr, "Error creating SwsContext\n");
+        exit(1);
+    }
+
+    AVFrame *reducedFrame = av_frame_alloc();
+    int rSws = sws_scale_frame(swsContext, reducedFrame, frame);
+    
+    if (rSws < 0)
+    {
+        perror("Failed to scale image!");
+        exit(1);
+    }
+
+    printf("%dx%d -> %dx%d\n", frame->width, frame->height, reducedFrame->width, reducedFrame->height);
+
+    av_frame_free(&reducedFrame);
     av_frame_free(&frame);
     av_packet_free(&packet);
     avcodec_free_context(&codecctx);
