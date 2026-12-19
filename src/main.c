@@ -94,7 +94,7 @@ int main(size_t argc, char *argv[])
         break;
     
     case 2: // img
-        imgScooper(argv[2]);
+        imgHandler(argv[2]);
         break;
 
     case 3: // video

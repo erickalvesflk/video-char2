@@ -53,15 +53,10 @@ AVFrame *frameReduce(AVFrame *originalFrame, size_t newSize)
     AVFrame *reducedFrame = av_frame_alloc();
     int rSws = sws_scale_frame(swsContext, reducedFrame, originalFrame);
     
-    if (rSws < 0)
-    {
-        return NULL;
-    }
-
-    return reducedFrame;
+    return rSws < 0 ? NULL : reducedFrame;
 }
 
-void *printFrame(AVFrame *frame, char *chars)
+void *printFrame(AVFrame *frame, char *chars, int colorEnabled)
 {
     const int charSize = strlen(chars);
 
@@ -81,16 +76,23 @@ void *printFrame(AVFrame *frame, char *chars)
             double lum = (.2126 * r + .7152 * g + .0722 * b)/255;
 
             int relIndex = (int) charSize * lum;
-            if(relIndex < charSize - 1 && charSize * lum - relIndex > .75) relIndex++;
+            if(relIndex < charSize - 1 && charSize * lum - relIndex > .5) relIndex++;
 
-            printf("%c ", chars[relIndex]);
+            if(colorEnabled)
+            {
+                printf("\x1b[38;2;%d;%d;%dm%c\x1b[0m ", r, g, b, chars[relIndex]);
+            }
+            else
+            {
+                printf("%c ", r, g, b, chars[relIndex]);
+            }
 
         }
     }
     printf("\n");
 }
 
-void imgScooper(char *imgPath)
+void imgHandler(char *imgPath)
 {
     // Try reading the file
     AVFormatContext *format_ctx = NULL;
@@ -133,6 +135,7 @@ void imgScooper(char *imgPath)
         perror("Failed to send img data to the decoder!");
         exit(1);
     }
+
     int sucessRecive = avcodec_receive_frame(codecctx, frame);
     if(sucessRecive < 0)
     {
@@ -147,10 +150,11 @@ void imgScooper(char *imgPath)
         exit(1);
     }
     
-    printFrame(reducedFrame, "..++$$@");
+    printFrame(reducedFrame, "..++$$@", 0);
     av_frame_free(&reducedFrame);
     av_frame_free(&frame);
     av_packet_free(&packet);
     avcodec_free_context(&codecctx);
     avformat_close_input(&format_ctx);
 }
+

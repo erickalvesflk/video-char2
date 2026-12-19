@@ -15,7 +15,7 @@ pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET # cria target do FFMPEG
 )
 
 add_library(handlers STATIC
-    src/imgHandler.c
+    src/frameHandler.c
     src/videoHandler.c
 )
 
