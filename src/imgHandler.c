@@ -82,7 +82,7 @@ void imgScooper(char *imgPath)
     int relativeHeight = av_rescale(PROP, frame->height, frame->width);
     struct SwsContext *swsContext = sws_getContext(
         frame->width, frame->height, pixelFormat,
-        PROP, relativeHeight, pixelFormat,
+        PROP, relativeHeight, AV_PIX_FMT_RGB24,
         SWS_BILINEAR,  
         NULL, NULL, NULL
     );
@@ -101,7 +101,42 @@ void imgScooper(char *imgPath)
         exit(1);
     }
 
-    printf("%dx%d -> %dx%d\n", frame->width, frame->height, reducedFrame->width, reducedFrame->height);
+    for (size_t y = 0; y < reducedFrame->height; y++)
+    {
+        printf("\n");
+        for (size_t x = 0; x < reducedFrame->width; x++)
+        {
+            uint8_t *pixel = reducedFrame->data[0]
+               + y * reducedFrame->linesize[0]
+               + x * 3;
+
+            uint8_t r = pixel[0];
+            uint8_t g = pixel[1];
+            uint8_t b = pixel[2];
+
+            double lum = (.2126 * r + .7152 * g + .0722 * b)/255;
+            
+            if(lum > .75)
+            {
+                printf("@ ");
+            }
+            else if(lum > .50)
+            {
+                printf("$ ");
+            }
+            else if(lum > .25)
+            {
+                printf("+ ");
+            }
+            else
+            {
+                printf(". ");
+            }
+
+        }
+    }
+    printf("\n");
+    
 
     av_frame_free(&reducedFrame);
     av_frame_free(&frame);
