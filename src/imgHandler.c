@@ -84,7 +84,7 @@ void *printFrame(AVFrame *frame, char *chars, int colorEnabled)
             }
             else
             {
-                printf("%c ", r, g, b, chars[relIndex]);
+                printf("%c ", chars[relIndex]);
             }
 
         }
