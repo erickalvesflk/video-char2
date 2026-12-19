@@ -15,10 +15,14 @@ pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET # cria target do FFMPEG
 )
 
 add_library(handlers STATIC
-    src/frameHandler.c
+    src/imgHandler.c
     src/videoHandler.c
+    src/charCreator.c
 )
 
+target_include_directories(handlers PUBLIC
+    ${PROJECT_SOURCE_DIR}/include
+)
 
 add_executable(videochar # target princial
 src/main.c

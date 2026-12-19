@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "handlers/imgHandler.h"
+#include "charCreator.h"
 
 struct command
 {
@@ -94,7 +94,13 @@ int main(size_t argc, char *argv[])
         break;
     
     case 2: // img
-        imgHandler(argv[2]);
+        createImgChar(
+            argv[2], 
+            "..++$$@", 
+            64, 
+            1
+        );
+        
         break;
 
     case 3: // video

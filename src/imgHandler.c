@@ -1,10 +1,9 @@
 #include <libavformat/avformat.h>
 #include <libavcodec/avcodec.h>
-#include <libavutil/frame.h>
 #include <libswscale/swscale.h>
 #include <string.h>
 
-#define targetWidth 64
+#include "handlers/imgHandler.h"
 
 AVFrame *frameReduce(AVFrame *originalFrame, size_t newSize)
 {
@@ -92,7 +91,7 @@ void *printFrame(AVFrame *frame, char *chars, int colorEnabled)
     printf("\n");
 }
 
-void imgHandler(char *imgPath)
+int imgScooper(char *imgPath, AVFrame *dstFrame)
 {
     // Try reading the file
     AVFormatContext *format_ctx = NULL;
@@ -105,14 +104,14 @@ void imgHandler(char *imgPath)
 
     if (ret < 0){
         perror("Failed to open the image");
-        exit(1);  
+        return -1;  
     }
 
     const char *fileFormat = format_ctx->iformat->name;
     if (format_ctx->nb_streams > 1 || !(strcmp(fileFormat, "image2") == 0 || strcmp(fileFormat, "jpeg_pipe") == 0 || strcmp(fileFormat, "png_pipe") == 0))
     {
         printf("File format is not an image. It is a video/gif!\n");
-        exit(1);
+        return -2;
     }
 
     // Initing decoder
@@ -133,28 +132,23 @@ void imgHandler(char *imgPath)
     if(sucessSend < 0)
     {
         perror("Failed to send img data to the decoder!");
-        exit(1);
+        return -3;
     }
 
     int sucessRecive = avcodec_receive_frame(codecctx, frame);
     if(sucessRecive < 0)
     {
         perror("Failed to recive img data from the decoder!");
-        exit(1);
+        return -4;
     }
 
-    AVFrame *reducedFrame = frameReduce(frame, targetWidth);
-    if(reducedFrame == NULL)
-    {
-        perror("Failed to scale image!");        
-        exit(1);
-    }
+    av_frame_ref(dstFrame, frame); // Save the frame in dstFrame
     
-    printFrame(reducedFrame, "..++$$@", 0);
-    av_frame_free(&reducedFrame);
     av_frame_free(&frame);
     av_packet_free(&packet);
     avcodec_free_context(&codecctx);
     avformat_close_input(&format_ctx);
+
+    return 0;
 }
 

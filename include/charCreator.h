@@ -1,0 +1,1 @@
+void createImgChar(char *imgPath, char *fontChars, size_t size, int colorEnabled);
