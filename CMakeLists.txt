@@ -18,6 +18,7 @@ add_library(handlers STATIC
     src/imgHandler.c
     src/videoHandler.c
     src/charCreator.c
+    src/exeGenerator.c
 )
 
 target_include_directories(handlers PUBLIC
@@ -36,7 +37,7 @@ target_link_libraries(videochar PRIVATE PkgConfig::FFMPEG)
 target_link_libraries(videochar PRIVATE handlers)
 
 
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/build")
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/assets")
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/assets/img")
 file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/assets/video")

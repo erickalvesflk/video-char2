@@ -3,14 +3,21 @@
 #include <stdlib.h>
 #include <time.h>
 
+#include "exeGenerator.h"
+
 void sleep_ms(long milliseconds) {
     struct timespec ts;
     ts.tv_sec = milliseconds / 1000;
     ts.tv_nsec = (milliseconds % 1000) * 1000000L;
     nanosleep(&ts, NULL);
 }
+
 void clearScreen(void) {
-    system("clear");
+    #if defined(_WIN32) || defined(_WIN64)
+        system("cls");
+    #else
+        system("clear");
+#endif
 }
 
 void createImgChar(char *imgPath, size_t size, char *fontChars, int colorEnabled)
@@ -32,7 +39,42 @@ void createImgChar(char *imgPath, size_t size, char *fontChars, int colorEnabled
         return;
     }
 
-    printFrame(reducedFrame, fontChars, colorEnabled);
+    ImgChar imgChar;
+    imgChar.heigth = reducedFrame->height;
+    imgChar.width = reducedFrame->width;
+    imgChar.data = malloc(imgChar.heigth*imgChar.width * sizeof(CharCell));
+
+    if (imgChar.data == NULL) {
+        return;
+    }
+
+    const int charSize = strlen(fontChars);
+    for (size_t y = 0; y < imgChar.heigth; y++)
+    {
+        for (size_t x = 0; x < imgChar.width; x++)
+        {
+            uint8_t *pixel = reducedFrame->data[0]
+               + y * reducedFrame->linesize[0]
+               + x * 3;
+
+            uint8_t r = pixel[0];
+            uint8_t g = pixel[1];
+            uint8_t b = pixel[2];
+
+            double lum = (.2126 * r + .7152 * g + .0722 * b)/255;
+
+            int relIndex = (int) charSize * lum;
+            if(relIndex < charSize - 1 && charSize * lum - relIndex > .5) relIndex++;
+
+            int imgCharDataRel = x + (imgChar.width * y);
+            imgChar.data[imgCharDataRel].c = fontChars[relIndex];
+            imgChar.data[imgCharDataRel].color[0] = r;
+            imgChar.data[imgCharDataRel].color[1] = g;
+            imgChar.data[imgCharDataRel].color[2] = b;
+        }
+    }
+
+    genImageExe(&(imgChar), "fileTest");
 
     av_frame_free(&imgFrame);
     av_frame_free(&reducedFrame);
@@ -85,7 +127,10 @@ void videoCreate(char *videoPath, size_t size, char *fontChars, int colorEnabled
         av_frame_free(&(videoFramesReduced->frames[i]));
         av_frame_free(&(videoFrames->frames[i]));
     }
-    
+
+    free(videoFrames->frames);
+    free(videoFramesReduced->frames);
+
     free(videoFrames);
     free(videoFramesReduced);
 }
