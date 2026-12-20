@@ -1,4 +1,3 @@
-
 /**
  * Create the img in the terminal, using chars
  *   @param imgPath the file path
@@ -6,4 +5,6 @@
  *   @param size Image width in terminal
  *   @param colorEnabled If the chars will be colored
  */
-void createImgChar(char *imgPath, char *fontChars, size_t size, int colorEnabled);
+void createImgChar(char *imgPath, size_t size, char *fontChars, int colorEnabled);
+
+void videoCreate(char *videoPath, size_t size, char *fontChars, int colorEnabled, size_t loops);

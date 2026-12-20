@@ -96,14 +96,22 @@ int main(size_t argc, char *argv[])
     case 2: // img
         createImgChar(
             argv[2], 
-            "..++$$@", 
             64, 
+            "..++$$@", 
             1
         );
         
         break;
 
     case 3: // video
+        videoCreate(
+            argv[2], 
+            64, 
+            "..++$$@", 
+            1,
+            2
+        );
+
         break;
 
     default:
