@@ -1,6 +1,7 @@
 #include <handlers/imgHandler.h>
 #include <handlers/videoHandler.h>
 
+
 void createImgChar(char *imgPath, char *fontChars, size_t size, int colorEnabled)
 {
     AVFrame *imgFrame = av_frame_alloc();
