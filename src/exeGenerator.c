@@ -4,17 +4,23 @@
 #include "exeGenerator.h"
 
 const char *defaultNote = 
-"#include <stdlib.h>\n"
 "#include <stdio.h>\n"
 "#include <stdint.h>\n"
-"void printFrame(char c, uint8_t r, uint8_t g,uint8_t b)\n"
+"void printFrame(char c, uint8_t r, uint8_t g,uint8_t b, uint8_t colors)\n"
 "{\n"
-"    printf(\"\\x1b[38;2;%u;%u;%um%c\\x1b[0m \", r, g, b, c);\n"
+"    if(colors)"
+    "{\n"
+"        printf(\"\\x1b[38;2;%u;%u;%um%c\\x1b[0m \", r, g, b, c);\n"
+"    }\n"
+"    else\n"
+"    {\n"
+"        printf(\"%c \", c);\n"
+"    }\n"
 "}\n\n"
-"int main(size_t argc, char *argv[])\n"
+"int main(int argc, char *argv[])\n"
 "{\n"
-"    int enabledColor = 1;\n"
-"    if(argc > 1 && argv[1] == 0) enabledColor = 0;\n"
+"    int ec = 1;\n"
+"    if(argc > 1 && argv[1][0] == '0') ec = 0;\n"
 ;
 
 void genImgCode(const ImgChar *img,char *nameFile)
@@ -30,7 +36,7 @@ void genImgCode(const ImgChar *img,char *nameFile)
         for(int x=0; x < img->width; ++x)
         {
             CharCell cell = img->data[x + img->width * y];
-            fprintf(fp,"    printFrame('%c',%u,%u,%u);\n",
+            fprintf(fp,"    printFrame('%c',%u,%u,%u,ec);\n",
                 cell.c,
                 cell.color[0],
                 cell.color[1],
