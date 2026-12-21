@@ -5,21 +5,6 @@
 
 #include "exeGenerator.h"
 
-void sleep_ms(long milliseconds) {
-    struct timespec ts;
-    ts.tv_sec = milliseconds / 1000;
-    ts.tv_nsec = (milliseconds % 1000) * 1000000L;
-    nanosleep(&ts, NULL);
-}
-
-void clearScreen(void) {
-    #if defined(_WIN32) || defined(_WIN64)
-        system("cls");
-    #else
-        system("clear");
-#endif
-}
-
 void constructCharCells(CharCell *cc, AVFrame *frame, char *fontChars)
 {
     const int charSize = strlen(fontChars);

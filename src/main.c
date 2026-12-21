@@ -56,7 +56,7 @@ int verifyCommand(size_t argc, char *argv[])
     }
     
     if(accVerify || argc <= 3) return 1;
-    
+
     return 0;
 }
 
@@ -90,7 +90,6 @@ int main(size_t argc, char *argv[])
         {
             printf("%-10s : %s\n",commands[i].name, commands[i].desc);
         }
-
         break;
     
     case 2: // img

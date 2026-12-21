@@ -55,42 +55,6 @@ AVFrame *frameReduce(AVFrame *originalFrame, size_t newSize)
     return rSws < 0 ? NULL : reducedFrame;
 }
 
-void *printFrame(AVFrame *frame, char *chars, int colorEnabled)
-{
-    const int charSize = strlen(chars);
-
-    for (size_t y = 0; y < frame->height; y++)
-    {
-        printf("\n");
-        for (size_t x = 0; x < frame->width; x++)
-        {
-            uint8_t *pixel = frame->data[0]
-               + y * frame->linesize[0]
-               + x * 3;
-
-            uint8_t r = pixel[0];
-            uint8_t g = pixel[1];
-            uint8_t b = pixel[2];
-
-            double lum = (.2126 * r + .7152 * g + .0722 * b)/255;
-
-            int relIndex = (int) charSize * lum;
-            if(relIndex < charSize - 1 && charSize * lum - relIndex > .5) relIndex++;
-
-            if(colorEnabled)
-            {
-                printf("\x1b[38;2;%d;%d;%dm%c\x1b[0m ", r, g, b, chars[relIndex]);
-            }
-            else
-            {
-                printf("%c ", chars[relIndex]);
-            }
-
-        }
-    }
-    printf("\n");
-}
-
 int imgScooper(char *imgPath, AVFrame *dstFrame)
 {
     // Try reading the file
