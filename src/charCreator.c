@@ -94,7 +94,11 @@ void videoCreate(char* projectName, char *videoPath, size_t size, char *fontChar
         }
 
         videoFramesReduced->frames[i] = frameReduce(videoFrames->frames[i], size);
+        av_frame_free(&(videoFrames->frames[i]));
     }
+
+    free(videoFrames->frames);
+    free(videoFrames);
 
     VideoChar *videoChar = malloc(sizeof(VideoChar));
     if(videoChar == NULL) return;
@@ -119,23 +123,25 @@ void videoCreate(char* projectName, char *videoPath, size_t size, char *fontChar
         videoChar->data[i] = malloc(frame->width*frame->height * sizeof(CharCell));
 
         constructCharCells(videoChar->data[i], frame, fontChars);
+        av_frame_free(&(videoFramesReduced->frames[i]));
     }
+
+    free(videoFramesReduced->frames);
+    free(videoFramesReduced);
 
     genVideoExe(videoChar, projectName);
 
     // Free memory
-    for(int i=0; i < videoFrames->quant - 1; i++)
+    for(int i=0; i < videoChar->frames_count - 1; i++)
     {
+        if(videoChar->data[i] == NULL)
+        {
+            exit(1);
+            return;
+        }
         free(videoChar->data[i]);
-        av_frame_free(&(videoFramesReduced->frames[i]));
-        av_frame_free(&(videoFrames->frames[i]));
     }
 
     free(videoChar->data);
-    free(videoFramesReduced->frames);
-    free(videoFrames->frames);
-
     free(videoChar);
-    free(videoFramesReduced);
-    free(videoFrames);
 }
