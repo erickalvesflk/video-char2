@@ -7,10 +7,11 @@ typedef struct{
 typedef struct
 {
     CharCell **data;
+    size_t frames_count;
     size_t width;
     size_t heigth;
     size_t FPS;
-    size_t loops;
+    uint8_t loops;
 } VideoChar;
 
 typedef struct
@@ -21,3 +22,5 @@ typedef struct
 } ImgChar;
 
 void genImageExe(const ImgChar *img,char *name);
+
+void genVideoExe(const VideoChar *video, char *name);

@@ -55,7 +55,7 @@ int verifyCommand(size_t argc, char *argv[])
         }
     }
     
-    if(accVerify || argc <= 2) return 1;
+    if(accVerify || argc <= 3) return 1;
     
     return 0;
 }
@@ -95,21 +95,21 @@ int main(size_t argc, char *argv[])
     
     case 2: // img
         createImgChar(
+            argv[3],
             argv[2], 
             64, 
-            "..++$$@", 
-            1
+            "..++$$@"
         );
         
         break;
 
     case 3: // video
         videoCreate(
+            argv[3],
             argv[2], 
             64, 
             "..++$$@", 
-            1,
-            2
+            1
         );
 
         break;
