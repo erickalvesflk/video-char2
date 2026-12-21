@@ -21,6 +21,8 @@ const char *imgDefaultCode =
 "    int ec = 1;\n"
 "    if(argc > 1 && argv[1][0] == '0') ec = 0;\n"
 ;
+
+
 const char *videoDefaultCode =
 "#include <stdlib.h>\n"
 "#include <stdio.h>\n"

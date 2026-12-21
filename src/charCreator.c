@@ -53,7 +53,7 @@ void createImgChar(char* projectName, char *imgPath, size_t size, char *fontChar
         return;
     }
 
-    ImgChar *imgChar;
+    ImgChar *imgChar = (ImgChar*)malloc(sizeof(ImgChar));
     imgChar->heigth = reducedFrame->height;
     imgChar->width = reducedFrame->width;
     imgChar->data = malloc(imgChar->heigth*imgChar->width * sizeof(CharCell));

@@ -115,4 +115,3 @@ int imgScooper(char *imgPath, AVFrame *dstFrame)
 
     return 0;
 }
-

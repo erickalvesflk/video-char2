@@ -9,6 +9,12 @@ struct command
     const char *name;
     const char *desc;
 };
+struct attribute
+{
+    const char *name;
+    const char *desc;
+    const char *error;
+};
 
 /*DONT CHANGE THE SEQUENCE OF THE ELEMENTS*/
 const struct command commands[] = {
@@ -29,13 +35,28 @@ const struct command commands[] = {
         "Video generation mode"
     },
 };
-const size_t commandsSize = sizeof(commands)/sizeof(commands[0]);
 
 /*DONT CHANGE THE SEQUENCE OF THE ELEMENTS*/
-const char *attributes[] = {
-    "-d",
-    "-f"
+const struct attribute attributes[] = {
+    {
+        "-l",
+        "Loops count",
+        "It need be a short intenger!"
+    },
+    {
+        "-r",
+        "Chars resolution",
+        "It need be a short intenger!"
+    },
+    {
+        "-c",
+        "Chars which will be used",
+        "It need be a chars sequence!"
+    },
 };
+
+const size_t commandsSize = sizeof(commands)/sizeof(commands[0]);
+const size_t attributesSize = sizeof(attributes)/sizeof(attributes[0]);
 
 int verifyCommand(size_t argc, char *argv[])
 {
@@ -44,7 +65,7 @@ int verifyCommand(size_t argc, char *argv[])
     // Commands identifier validation 
     short int accVerify = 1;
     
-    for(int i=0; i<=commandsSize; i++)
+    for(int i=0; i<commandsSize; i++)
     {
         if(!strcmp(argv[1], commands[i].name))
         {
@@ -62,13 +83,22 @@ int verifyCommand(size_t argc, char *argv[])
 
 int getIdentifierEnum(char ident[])
 {
-    for(int i=0; i<=commandsSize; i++)
+    for(int i=0; i<commandsSize; i++)
     {
         if(!strcmp(commands[i].name, ident)){return i;}
     }
+    return -1;
+}
+int getAtttributeEnum(char at[])
+{
+    for(int i=0; i<attributesSize; i++)
+    {
+        if(!strcmp(attributes[i].name, at)){return i;}
+    }
+    return -1;
 }
 
-int main(size_t argc, char *argv[])
+int main(int argc, char *argv[])
 {
     int verfication = verifyCommand(argc, argv);
 
@@ -76,6 +106,41 @@ int main(size_t argc, char *argv[])
     {
         perror("Command invalid! Try use --help to see valids commands"); 
         exit(1);
+    }
+
+    uint8_t loops = 1;
+    size_t resolution = 64;
+    char family[100] = "..++$$@";
+    
+    for(int i = 1; i < argc; ++i)
+    {
+        if(argv[i][0] == '-')
+        {
+            if(i + 1 >= argc) return 1;
+
+            switch(getAtttributeEnum(argv[i]))
+            {
+                case 0:
+                    loops = (uint8_t)strtol(argv[i+1], NULL, 10);
+                    break;
+
+                case 1:
+                    resolution = (size_t)strtol(argv[i+1], NULL, 10);
+                    break;
+
+                case 2:
+                    if(strlen(argv[i+1]) >= sizeof(family))
+                        return 1;
+
+                    strcpy(family, argv[i+1]);
+                    break;
+
+                default:
+                    printf("Invalid attribute!\n");
+                    return 1;
+            }
+            ++i;
+        }
     }
 
     switch (getIdentifierEnum(argv[1]))
@@ -96,8 +161,8 @@ int main(size_t argc, char *argv[])
         createImgChar(
             argv[3],
             argv[2], 
-            64, 
-            "..++$$@"
+            resolution, 
+            family
         );
         
         break;
@@ -106,9 +171,9 @@ int main(size_t argc, char *argv[])
         videoCreate(
             argv[3],
             argv[2], 
-            64, 
-            "..++$$@", 
-            1
+            resolution, 
+            family, 
+            loops
         );
 
         break;
@@ -117,6 +182,6 @@ int main(size_t argc, char *argv[])
         perror("invalid command! Try use --help to see valids commands");
         break;
     }
-    
+
     return 0;
 }
